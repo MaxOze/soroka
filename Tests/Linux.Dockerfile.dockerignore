@@ -1,0 +1,16 @@
+**
+!global.json
+!NuGet.Config
+!Core/*.cs
+!Core/*.csproj
+!Desktop/*.cs
+!Desktop/*.csproj
+!Desktop/*.axaml
+!Desktop/*.png
+!Desktop/*.ico
+!Tests/*.cs
+!Tests/*.csproj
+!Tests/linux-smoke.sh
+!Tools/tdl-looplet/go.mod
+!Tools/tdl-looplet/go.sum
+!Tools/tdl-looplet/**/*.go

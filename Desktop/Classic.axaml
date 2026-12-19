@@ -1,0 +1,155 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Looplet" x:Class="Looplet.Classic">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#000080"/>
+    <SolidColorBrush x:Key="TextControlBackground" Color="White"/>
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="White"/>
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="White"/>
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent"/>
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent"/>
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent"/>
+    <ControlTheme x:Key="Bevel" TargetType="Button">
+      <Setter Property="Background" Value="Silver"/>
+      <Setter Property="Foreground" Value="Black"/>
+      <Setter Property="Padding" Value="12,4"/>
+      <Setter Property="MinHeight" Value="27"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FocusAdorner" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="outline" BorderBrush="Black">
+            <ui:Rim x:Name="edge">
+              <ui:Rim x:Name="rim" TopLeft="#dfdfdf" BottomRight="Gray">
+                <Panel Background="{TemplateBinding Background}">
+                  <ContentPresenter x:Name="presenter" Content="{TemplateBinding Content}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
+                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                  <Rectangle Name="focus" IsHitTestVisible="False" Margin="2" Stroke="Black" StrokeThickness="1" StrokeDashArray="1,1" IsVisible="False"/>
+                </Panel>
+              </ui:Rim>
+            </ui:Rim>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^.primary /template/ Border#outline">
+        <Setter Property="BorderThickness" Value="1"/>
+      </Style>
+      <Style Selector="^:pressed /template/ ui|Rim#edge">
+        <Setter Property="TopLeft" Value="Gray"/>
+        <Setter Property="BottomRight" Value="Gray"/>
+      </Style>
+      <Style Selector="^:pressed /template/ ui|Rim#rim">
+        <Setter Property="TopLeft" Value="Silver"/>
+        <Setter Property="BottomRight" Value="Silver"/>
+      </Style>
+      <Style Selector="^:pressed /template/ ContentPresenter#presenter">
+        <Setter Property="Margin" Value="1,1,-1,-1"/>
+      </Style>
+      <Style Selector="^.flat /template/ ui|Rim#edge, ^.flat /template/ ui|Rim#rim">
+        <Setter Property="Padding" Value="0"/>
+      </Style>
+      <Style Selector="^:focus-visible /template/ Rectangle#focus">
+        <Setter Property="IsVisible" Value="True"/>
+      </Style>
+      <Style Selector="^.selected /template/ Rectangle#focus">
+        <Setter Property="Stroke" Value="White"/>
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Foreground" Value="#707070"/>
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+  <Style Selector="Button">
+    <Setter Property="Theme" Value="{StaticResource Bevel}"/>
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Foreground" Value="Black"/>
+    <Setter Property="CaretBrush" Value="Black"/>
+    <Setter Property="SelectionBrush" Value="Navy"/>
+    <Setter Property="SelectionForegroundBrush" Value="White"/>
+    <Setter Property="Padding" Value="5,3"/>
+  </Style>
+  <Style Selector="TextBox /template/ Button">
+    <Setter Property="IsVisible" Value="False"/>
+  </Style>
+  <Style Selector="ContextMenu">
+    <Setter Property="Background" Value="Silver"/>
+    <Setter Property="BorderBrush" Value="Black"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Padding" Value="2"/>
+  </Style>
+  <Style Selector="ContextMenu MenuItem">
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Padding" Value="6,3"/>
+    <Setter Property="MinHeight" Value="22"/>
+  </Style>
+  <Style Selector="ContextMenu MenuItem:selected">
+    <Setter Property="Background" Value="Navy"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="#ffffe1"/>
+    <Setter Property="Foreground" Value="Black"/>
+    <Setter Property="BorderBrush" Value="Black"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Padding" Value="5,3"/>
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="MinHeight" Value="22"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="entry" Background="White" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="4,2"/>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#entry">
+    <Setter Property="Background" Value="Navy"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="ScrollViewer">
+    <Setter Property="AllowAutoHide" Value="False"/>
+  </Style>
+  <Style Selector="ScrollBar:vertical">
+    <Setter Property="Background" Value="#dfdfdf"/>
+    <Setter Property="Width" Value="17"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="17,*,17" Background="{TemplateBinding Background}">
+          <RepeatButton Name="PART_LineUpButton" Content="▲"/>
+          <Track Name="PART_Track" Grid.Row="1" Orientation="Vertical" IsDirectionReversed="True"
+            Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}"
+            Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}">
+            <Track.Thumb><Thumb MinHeight="16"/></Track.Thumb>
+            <Track.DecreaseButton><RepeatButton Name="PART_PageUpButton" Classes="track"/></Track.DecreaseButton>
+            <Track.IncreaseButton><RepeatButton Name="PART_PageDownButton" Classes="track"/></Track.IncreaseButton>
+          </Track>
+          <RepeatButton Name="PART_LineDownButton" Grid.Row="2" Content="▼"/>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ RepeatButton">
+    <Setter Property="Theme" Value="{StaticResource Bevel}"/>
+    <Setter Property="FontSize" Value="10"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Focusable" Value="False"/>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ RepeatButton.track">
+    <Setter Property="Template"><ControlTemplate><Border Background="Transparent"/></ControlTemplate></Setter>
+  </Style>
+  <Style Selector="ScrollBar:vertical /template/ Thumb">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ui:Rim>
+          <ui:Rim TopLeft="#dfdfdf" BottomRight="Gray"><Border Background="Silver"/></ui:Rim>
+        </ui:Rim>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

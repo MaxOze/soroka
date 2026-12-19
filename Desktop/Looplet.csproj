@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <Product>Сорока</Product>
+    <AssemblyTitle>Сорока</AssemblyTitle>
+    <Description>Сорока — коллекция GIF и MP4</Description>
+    <ApplicationIcon>looplet.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.8" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.8" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.8" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.6" />
+    <EmbeddedResource Include="looplet.ico;looplet.png;magpie16.png" />
+  </ItemGroup>
+  <PropertyGroup>
+    <BridgeOS Condition="'$(RuntimeIdentifier)'=='win-x64' or ('$(RuntimeIdentifier)'=='' and '$(OS)'=='Windows_NT')">windows</BridgeOS>
+    <BridgeOS Condition="'$(BridgeOS)'==''">linux</BridgeOS>
+    <BridgeExt Condition="'$(BridgeOS)'=='windows'">.exe</BridgeExt>
+    <BridgeRoot>$(MSBuildProjectDirectory)/../Tools/tdl-looplet</BridgeRoot>
+    <BridgeCache>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../.build/tdl-check'))</BridgeCache>
+  </PropertyGroup>
+  <ItemGroup>
+    <BridgeSource Include="$(BridgeRoot)/**/*.go;$(BridgeRoot)/go.mod;$(BridgeRoot)/go.sum" />
+    <None Include="$(BridgeCache)/tdl-0.20.4.zip" Link="tdl-0.20.4.zip" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never"
+          Condition="'$(BridgeOS)'=='windows' and Exists('$(BridgeCache)/tdl-0.20.4.zip')" />
+  </ItemGroup>
+  <Target Name="BuildTelegramBridge" AfterTargets="Build" Inputs="@(BridgeSource);$(MSBuildProjectFullPath)" Outputs="$(TargetDir)tdl-looplet$(BridgeExt)">
+    <Exec WorkingDirectory="$(BridgeRoot)" EnvironmentVariables="GOWORK=off;CGO_ENABLED=0;GOOS=$(BridgeOS);GOARCH=amd64;GOMODCACHE=$(BridgeCache)/modules;GOMAXPROCS=4;GOFLAGS="
+          Command="go build -trimpath -mod=readonly -o &quot;$(TargetDir)tdl-looplet$(BridgeExt)&quot; ." />
+  </Target>
+  <Target Name="PublishTelegramBridge" AfterTargets="Publish">
+    <Copy SourceFiles="$(TargetDir)tdl-looplet$(BridgeExt)" DestinationFolder="$(PublishDir)" />
+  </Target>
+</Project>

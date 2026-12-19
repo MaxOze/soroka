@@ -1,0 +1,121 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+  CGO_ENABLED: '0'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-24.04
+            rid: linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    env:
+      RID: ${{ matrix.rid }}
+      GOMODCACHE: ${{ github.workspace }}/.build/tdl-check/modules
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: Tools/tdl-looplet/go.sum
+      - name: Test Telegram bridge
+        run: go -C Tools/tdl-looplet test -mod=readonly -count=1 ./...
+      - name: Test library and media
+        run: dotnet run --project Tests/Tests.csproj -c Release -- --media-smoke .build/test-profile
+      - name: Publish standalone application
+        run: |
+          version=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version+=("-p:Version=${GITHUB_REF_NAME#v}")
+          fi
+          dotnet publish Desktop/Looplet.csproj -c Release -r "$RID" --self-contained true \
+            -p:DebugType=None -o .build/portable/Soroka "${version[@]}"
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Location .build/portable
+          Compress-Archive -Path Soroka -DestinationPath Soroka-win-x64.zip
+          Expand-Archive Soroka-win-x64.zip -DestinationPath check
+          foreach ($file in 'Looplet.exe','tdl-looplet.exe','Looplet.dll','Core.dll','coreclr.dll') {
+            if (!(Get-Item "check/Soroka/$file").Length) { throw "Missing $file" }
+          }
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: |
+          cd .build/portable
+          tar -czf Soroka-linux-x64.tar.gz Soroka
+          mkdir check
+          tar -xzf Soroka-linux-x64.tar.gz -C check
+          test -x check/Soroka/Looplet
+          test -x check/Soroka/tdl-looplet
+          test -s check/Soroka/libcoreclr.so
+      - name: Record archive checksum
+        run: |
+          cd .build/portable
+          sha256sum Soroka-"$RID".* > "$RID.sha256"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-${{ matrix.rid }}
+          path: |
+            .build/portable/Soroka-*.zip
+            .build/portable/Soroka-*.tar.gz
+            .build/portable/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Verify both archives
+        working-directory: packages
+        run: |
+          test -s Soroka-win-x64.zip
+          test -s Soroka-linux-x64.tar.gz
+          cat win-x64.sha256 linux-x64.sha256 > SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
+      - name: Create GitHub release
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Сорока $GITHUB_REF_NAME" --generate-notes \
+            Soroka-win-x64.zip Soroka-linux-x64.tar.gz SHA256SUMS.txt
