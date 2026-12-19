@@ -29,7 +29,7 @@ func Save(ctx context.Context, dir string, id int64, mime string, size int64, do
 		return false, err
 	}
 
-	f, err := os.CreateTemp(dir, ".looplet-*.part")
+	f, err := os.CreateTemp(dir, ".soroka-*.part")
 	if err != nil {
 		return false, err
 	}

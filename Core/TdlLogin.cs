@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Looplet;
+namespace Soroka;
 
 public sealed partial class Tdl
 {

@@ -10,10 +10,10 @@ global using Avalonia.Platform.Storage;
 global using Avalonia.Threading;
 global using Avalonia.Styling;
 global using System.Diagnostics;
-global using static Looplet.View;
+global using static Soroka.View;
 using Avalonia.Themes.Fluent;
 
-namespace Looplet;
+namespace Soroka;
 
 public class App:Application
 {
@@ -29,8 +29,7 @@ public class App:Application
         if(ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop){
             desktop.Exit+=(_,_)=>Magpie.DisposeImages();
             try{
-                // Keep the original profile directory across the display name change.
-                var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Looplet");
+                var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Soroka");
                 desktop.MainWindow=new Home(new Library(root));
             }catch(Exception e){
                 desktop.MainWindow=new ClassicWindow{Title=AppName,Width=520,Height=210,Body=Box(Col(12,Label("Не удалось открыть коллекцию",20,Text,true),Label("Проверьте, не запущена ли вторая копия. "+e.Message)),PanelBg,22)};

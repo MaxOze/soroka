@@ -10,8 +10,8 @@
 
 | Система | Архив | Запуск из распакованной папки |
 | --- | --- | --- |
-| Windows x64 | `Soroka-win-x64.zip` | `Looplet.exe` |
-| Linux x64 | `Soroka-linux-x64.tar.gz` | `./Looplet` |
+| Windows x64 | `Soroka-win-x64.zip` | `Soroka.exe` |
+| Linux x64 | `Soroka-linux-x64.tar.gz` | `./Soroka` |
 
 В Linux нужны графическая сессия X11 или XWayland и `libsqlite3.so.0`. Для входа по QR-коду нужен `/usr/bin/script`. В Ubuntu 24.04 его предоставляет пакет `bsdutils`.
 
@@ -29,14 +29,14 @@
 
 В разделе **Telegram…** войдите по QR-коду через сторонний клиент tdl. Он получает доступ к аккаунту. Кнопка **Из Telegram** импортирует сохранённые анимации из панели GIF рядом со стикерами. История переписки для импорта не нужна.
 
-**«Отправить все» отправляет все готовые карточки коллекции**, включая скрытые фильтром и другими страницами. Перед нажатием проверьте адресата и количество. Если отправка прервалась, сначала сверьте карточку с каналом. Правки уже отправленной карточки остаются локальными. [Как работает очередь Telegram](Tools/tdl-looplet/README.md).
+**«Отправить все» отправляет все готовые карточки коллекции**, включая скрытые фильтром и другими страницами. Перед нажатием проверьте адресата и количество. Если отправка прервалась, сначала сверьте карточку с каналом. Правки уже отправленной карточки остаются локальными. [Как работает очередь Telegram](Tools/tdl-soroka/README.md).
 
 ## Где хранятся данные
 
-Внутреннее имя приложения осталось `Looplet`, поэтому существующая коллекция открывается без переноса.
+При первом запуске Сорока создаёт отдельный профиль. Коллекции из предыдущих сборок автоматически не переносятся.
 
-- Windows — `%LOCALAPPDATA%\Looplet`.
-- Linux — `$XDG_DATA_HOME/Looplet`, по умолчанию `~/.local/share/Looplet`.
+- Windows — `%LOCALAPPDATA%\Soroka`.
+- Linux — `$XDG_DATA_HOME/Soroka`, по умолчанию `~/.local/share/Soroka`.
 
 Для резервной копии закройте приложение и сохраните `library.db` и папку `media`. В базе есть настройки и данные выбранного чата. Не публикуйте профиль и не передавайте папку `tdl-check/client` с сеансом Telegram.
 
@@ -46,11 +46,11 @@
 
 | Действие | Команда |
 | --- | --- |
-| Запустить в Windows | `.\Run.cmd` |
-| Запустить в Linux | `bash run.sh` |
+| Запустить в Windows | `dotnet run --project Desktop/Soroka.csproj -r win-x64` |
+| Запустить в Linux | `dotnet run --project Desktop/Soroka.csproj -r linux-x64` |
 | Проверить ядро и имитацию Ollama | `dotnet run --project Tests/Tests.csproj` |
-| Проверить расширение Telegram | `go -C Tools/tdl-looplet test -mod=readonly ./...` |
-| Проверить окна Avalonia под Ubuntu из Windows с Docker Desktop | `.\Check-Linux.cmd` |
+| Проверить расширение Telegram | `go -C Tools/tdl-soroka test -mod=readonly ./...` |
+| Проверить окна Avalonia под Ubuntu из Windows с Docker Desktop | `docker build -t soroka-check -f Tests/Linux.Dockerfile .` и `docker run --rm soroka-check` |
 
 ## Выпуск версии
 

@@ -82,7 +82,7 @@ func (g *cooldown) Handle(next tg.Invoker) telegram.InvokeFunc {
 			g.mu.Lock()
 			if deadline.After(g.until) {
 				g.until = deadline
-				fmt.Printf("LOOPLET wait %d\n", int64(delay/time.Second))
+				fmt.Printf("SOROKA wait %d\n", int64(delay/time.Second))
 			}
 			g.mu.Unlock()
 		}

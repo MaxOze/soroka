@@ -5,16 +5,16 @@ ENV PATH="/usr/local/go/bin:${PATH}" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_GENERA
     CGO_ENABLED=0 GOMAXPROCS=4 GOMODCACHE=/src/.build/tdl-check/modules
 WORKDIR /src
 COPY global.json NuGet.Config ./
-COPY Tools/tdl-looplet/go.* Tools/tdl-looplet/
-RUN go -C Tools/tdl-looplet mod download
-COPY Tools/tdl-looplet/ Tools/tdl-looplet/
-RUN go -C Tools/tdl-looplet test -mod=readonly -count=1 ./...
+COPY Tools/tdl-soroka/go.* Tools/tdl-soroka/
+RUN go -C Tools/tdl-soroka mod download
+COPY Tools/tdl-soroka/ Tools/tdl-soroka/
+RUN go -C Tools/tdl-soroka test -mod=readonly -count=1 ./...
 COPY Core/ Core/
 COPY Tests/*.cs Tests/*.csproj Tests/
 RUN dotnet publish Tests/Tests.csproj -c Release -r linux-x64 --self-contained true -o /checks
 COPY Desktop/ Desktop/
-RUN dotnet publish Desktop/Looplet.csproj -c Release -r linux-x64 --self-contained true -o /app \
-    && test -x /app/tdl-looplet && test -x /app/Looplet
+RUN dotnet publish Desktop/Soroka.csproj -c Release -r linux-x64 --self-contained true -o /app \
+    && test -x /app/tdl-soroka && test -x /app/Soroka
 
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble AS smoke
 RUN apt-get update && apt-get install -y --no-install-recommends \

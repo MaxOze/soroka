@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace Looplet;
+namespace Soroka;
 
 public record Destination(long Id,string Title)
 {
@@ -20,7 +20,7 @@ public sealed partial class Tdl
 
     async Task<string> Reply(TextReader reader,CancellationToken ct){
         while(await reader.ReadLineAsync(ct) is {} line){
-            if(line.StartsWith("LOOPLET ",StringComparison.Ordinal))return line[8..];
+            if(BridgeMessage(line) is {} message)return message;
             if(InvalidSession(line))Expired();
         }
         throw new IOException("Нет ответа от Telegram. Проверьте подключение.");

@@ -11,6 +11,6 @@
 !Tests/*.cs
 !Tests/*.csproj
 !Tests/linux-smoke.sh
-!Tools/tdl-looplet/go.mod
-!Tools/tdl-looplet/go.sum
-!Tools/tdl-looplet/**/*.go
+!Tools/tdl-soroka/go.mod
+!Tools/tdl-soroka/go.sum
+!Tools/tdl-soroka/**/*.go

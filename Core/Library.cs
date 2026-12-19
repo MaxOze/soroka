@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 
-namespace Looplet;
+namespace Soroka;
 
 public enum Stage { Waiting, Working, Ready, Sending, Sent, Error, Check }
 public record Post(string En="", string Ru="", string EnTags="", string RuTags="", string EnWords="", string RuWords="")
@@ -55,7 +55,7 @@ public record Choice(string Name,string Id,string Size,string Advice)
 // Use OS SQLite, including winsqlite3 on Windows. Only fixed SQL and bound text values.
 public sealed class Library : IDisposable
 {
-    const string Lib="looplet_sqlite";
+    const string Lib="soroka_sqlite";
     static Library() => NativeLibrary.SetDllImportResolver(typeof(Library).Assembly,(name,asm,paths)=>
         name==Lib ? NativeLibrary.Load(OperatingSystem.IsWindows()?"winsqlite3.dll":"libsqlite3.so.0") : IntPtr.Zero);
     [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern int sqlite3_open([MarshalAs(UnmanagedType.LPUTF8Str)] string path,out nint db);

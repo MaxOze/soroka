@@ -1,4 +1,4 @@
-module looplet.local/tdl-looplet
+module soroka.local/tdl-soroka
 
 go 1.25.8
 

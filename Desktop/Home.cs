@@ -1,4 +1,4 @@
-namespace Looplet;
+namespace Soroka;
 
 public sealed partial class Home:ClassicWindow
 {
@@ -28,7 +28,7 @@ public sealed partial class Home:ClassicWindow
     readonly Control collection;
     bool unlocked;
     readonly Tdl tdl;
-    readonly bool diagnostics=Environment.GetEnvironmentVariable("LOOPLET_DIAGNOSTICS")=="1";
+    readonly bool diagnostics=Environment.GetEnvironmentVariable("SOROKA_DIAGNOSTICS")=="1";
     void CheckLog(string status){
         if(!diagnostics)return;
         try{File.AppendAllText(Path.Combine(".build","tdl-check.log"),$"{DateTime.UtcNow:O} desktop {status}\n");}

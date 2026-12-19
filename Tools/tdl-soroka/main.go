@@ -1,4 +1,4 @@
-// Looplet bridge for the application's own tdl session.
+// Soroka bridge for the application's own tdl session.
 package main
 
 import (
@@ -22,7 +22,7 @@ import (
 	"github.com/iyear/tdl/extension"
 	"go.uber.org/zap"
 
-	"looplet.local/tdl-looplet/export"
+	"soroka.local/tdl-soroka/export"
 )
 
 func main() {
@@ -64,8 +64,8 @@ func failureKind(err error) string {
 }
 
 func run(ctx context.Context, e *extension.Extension) error {
-	if e.Config().Namespace != "looplet" {
-		return errors.New("требуется профиль looplet")
+	if e.Config().Namespace != "soroka" {
+		return errors.New("требуется профиль soroka")
 	}
 	client := e.Client()
 	if len(os.Args) == 2 && os.Args[1] == "dialogs" {
@@ -78,20 +78,20 @@ func run(ctx context.Context, e *extension.Extension) error {
 		if _, err := client.API().AuthLogOut(ctx); err != nil {
 			return errors.New("не удалось завершить сеанс")
 		}
-		fmt.Println("LOOPLET logout")
+		fmt.Println("SOROKA logout")
 		return nil
 	}
-	fmt.Println("LOOPLET list_start")
+	fmt.Println("SOROKA list_start")
 	result, err := client.API().MessagesGetSavedGifs(ctx, 0)
 	if err != nil {
-		fmt.Println("LOOPLET list_failed", failureKind(err))
+		fmt.Println("SOROKA list_failed", failureKind(err))
 		return errors.New("не удалось получить сохранённые GIF")
 	}
 	saved, ok := result.(*tg.MessagesSavedGifs)
 	if !ok {
 		return errors.New("Telegram не вернул список GIF")
 	}
-	fmt.Println("LOOPLET saved", len(saved.Gifs))
+	fmt.Println("SOROKA saved", len(saved.Gifs))
 	if len(os.Args) == 1 {
 		return nil
 	}
@@ -100,7 +100,7 @@ func run(ctx context.Context, e *extension.Extension) error {
 		return errors.New("не удалось создать папку для GIF")
 	}
 	known := map[string]bool{}
-	if os.Getenv("LOOPLET_IMPORT") == "1" {
+	if os.Getenv("SOROKA_IMPORT") == "1" {
 		data, err := os.ReadFile(filepath.Join(dir, "known"))
 		if err != nil {
 			return errors.New("не удалось прочитать список загруженных GIF")
@@ -132,13 +132,13 @@ func run(ctx context.Context, e *extension.Extension) error {
 		cancel()
 		if err == nil {
 			small, large := serverLimits(cfg)
-			fmt.Printf("LOOPLET limits %d %d\n", small, large)
+			fmt.Printf("SOROKA limits %d %d\n", small, large)
 			limit = parallelism(cfg)
 		} else {
-			fmt.Println("LOOPLET limits 0 0")
+			fmt.Println("SOROKA limits 0 0")
 		}
 	}
-	fmt.Printf("LOOPLET queue %d %d\n", limit, skipped.Load())
+	fmt.Printf("SOROKA queue %d %d\n", limit, skipped.Load())
 	gate := new(cooldown)
 	pools := dcpool.NewPool(client, 1, gate)
 	defer pools.Close()
@@ -159,14 +159,14 @@ func run(ctx context.Context, e *extension.Extension) error {
 		switch {
 		case err != nil:
 			failed.Add(1)
-			fmt.Printf("LOOPLET %s_failed %s\n", stage, failureKind(err))
+			fmt.Printf("SOROKA %s_failed %s\n", stage, failureKind(err))
 		case written:
 			added.Add(1)
 			ext := "mp4"
 			if doc.MimeType == "image/gif" {
 				ext = "gif"
 			}
-			fmt.Printf("LOOPLET ready tg-%d.%s\n", doc.ID, ext)
+			fmt.Printf("SOROKA ready tg-%d.%s\n", doc.ID, ext)
 		default:
 			skipped.Add(1)
 		}
@@ -174,7 +174,7 @@ func run(ctx context.Context, e *extension.Extension) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("LOOPLET result %d %d %d\n", added.Load(), skipped.Load(), failed.Load())
+	fmt.Printf("SOROKA result %d %d %d\n", added.Load(), skipped.Load(), failed.Load())
 	if failed.Load() != 0 {
 		return errors.New("часть GIF не удалось сохранить")
 	}

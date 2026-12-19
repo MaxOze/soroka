@@ -5,14 +5,17 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Looplet;
+namespace Soroka;
 
 public sealed partial class Tdl(Library db,Action<string>? log=null)
 {
+    const string Prefix="SOROKA ";
+    public static string? BridgeMessage(string line)=>
+        line.StartsWith(Prefix,StringComparison.Ordinal)?line[Prefix.Length..]:null;
     static readonly bool Windows=OperatingSystem.IsWindows();
     static readonly string Suffix=Windows?".exe":"";
-    static readonly string Bridge=Path.Combine(AppContext.BaseDirectory,"tdl-looplet"+Suffix);
-    // Keep the profile of the tested QR login, separate from the user's global tdl.
+    static readonly string Bridge=Path.Combine(AppContext.BaseDirectory,"tdl-soroka"+Suffix);
+    // Keep this session separate from the user's global tdl.
     readonly string home=Path.Combine(db.Root,"tdl-check","client");
     string Marker=>Path.Combine(home,"connected");
     public bool Connected=>File.Exists(Marker);
@@ -61,7 +64,7 @@ public sealed partial class Tdl(Library db,Action<string>? log=null)
         try{
             progress("Проверяю tdl…");
             await Extract(dir,progress,ct);
-            var extension=Directory.CreateDirectory(Path.Combine(home,".tdl","extensions","tdl-looplet")).FullName;
+            var extension=Directory.CreateDirectory(Path.Combine(home,".tdl","extensions","tdl-soroka")).FullName;
             var installed=Path.Combine(extension,Path.GetFileName(Bridge));
             await Task.Run(()=>{File.Copy(Bridge,installed,true);Downloads.Executable(installed);},ct);
             var info=new ProcessStartInfo(Path.Combine(dir,"tdl"+Suffix)){
@@ -74,15 +77,15 @@ public sealed partial class Tdl(Library db,Action<string>? log=null)
             info.Environment["USERPROFILE"]=info.Environment["HOME"]=home;
             info.Environment["TMP"]=info.Environment["TEMP"]=info.Environment["TMPDIR"]=dir;
             info.Environment["TDL_DEBUG"]="false";
-            if(argument!=null&&Path.IsPathFullyQualified(argument))info.Environment["LOOPLET_IMPORT"]="1";
+            if(argument!=null&&Path.IsPathFullyQualified(argument))info.Environment["SOROKA_IMPORT"]="1";
             if(login&&Windows){
                 info.FileName=Bridge;
                 info.ArgumentList.Add("--qr-terminal");
             }else if(login){
                 info.FileName="/usr/bin/script";
-                foreach(var a in new[]{"-qefc","./tdl -n looplet login -T qr","/dev/null"})info.ArgumentList.Add(a);
+                foreach(var a in new[]{"-qefc","./tdl -n soroka login -T qr","/dev/null"})info.ArgumentList.Add(a);
             }else{
-                foreach(var a in new[]{"-n","looplet","looplet",argument!})info.ArgumentList.Add(a);
+                foreach(var a in new[]{"-n","soroka","soroka",argument!})info.ArgumentList.Add(a);
                 if(argument=="publish")info.ArgumentList.Add(dir);
             }
             ct.ThrowIfCancellationRequested();
@@ -122,7 +125,7 @@ public sealed partial class Tdl(Library db,Action<string>? log=null)
         await Run("--logout",progress,async p=>{
             while(await p.StandardOutput.ReadLineAsync(ct) is string line){
                 if(InvalidSession(line))Expired();
-                if(line=="LOOPLET logout")done=true;
+                if(BridgeMessage(line)=="logout")done=true;
             }
         },ct);
         if(!done)throw new IOException("Не удалось подтвердить выход. Проверьте раздел «Устройства» в Telegram.");

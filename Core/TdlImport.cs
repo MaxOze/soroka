@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Looplet;
+namespace Soroka;
 
 public record ImportResult(int Total,int Added,int Skipped,int Failed,int Parallel);
 
@@ -24,8 +24,8 @@ public sealed partial class Tdl
         while(await reader.ReadLineAsync(ct) is string line){
             ct.ThrowIfCancellationRequested();
             if(InvalidSession(line))Expired();
-            if(!line.StartsWith("LOOPLET ",StringComparison.Ordinal))continue;
-            if(Regex.IsMatch(line,@"^LOOPLET (limits [0-9]+ [0-9]+|queue [0-9]+ [0-9]+|wait [0-9]+|(?:list|stream|file)_failed (?:network|timeout|other|rpc|DC_ID_INVALID|FILE_MIGRATE|FILE_REFERENCE_EXPIRED|FLOOD_WAIT))\z"))
+            if(BridgeMessage(line) is not {} message)continue;
+            if(Regex.IsMatch(message,@"^(limits [0-9]+ [0-9]+|queue [0-9]+ [0-9]+|wait [0-9]+|(?:list|stream|file)_failed (?:network|timeout|other|rpc|DC_ID_INVALID|FILE_MIGRATE|FILE_REFERENCE_EXPIRED|FLOOD_WAIT))\z"))
                 log?.Invoke(line);
             switch(line.Split(' ')){
                 case [_,"saved",var count] when int.TryParse(count,out total):continue;

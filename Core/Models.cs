@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Formats.Tar;
 
-namespace Looplet;
+namespace Soroka;
 
 public sealed class Models(string root,Func<Stream,Stream> decompress,HttpMessageHandler? handler=null) : IDisposable
 {
@@ -55,7 +55,7 @@ public sealed class Models(string root,Func<Stream,Stream> decompress,HttpMessag
             },ct);
         }finally{File.Delete(archive);}
     }
-    // The running server may use a different model directory from Looplet.
+    // The running server may use a different model directory from Soroka.
     async Task<HashSet<string>> ServerModels(CancellationToken ct){
         using var limit=CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(TimeSpan.FromSeconds(2));

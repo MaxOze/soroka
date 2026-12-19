@@ -94,7 +94,7 @@ func listTargets(ctx context.Context, c *telegram.Client) error {
 	if err != nil {
 		return err
 	}
-	fmt.Println("LOOPLET dialogs", string(data))
+	fmt.Println("SOROKA dialogs", string(data))
 	return nil
 }
 
@@ -212,15 +212,15 @@ func publish(ctx context.Context, c *telegram.Client, dir string) error {
 		return errors.New("не удалось проверить аккаунт")
 	}
 	if self.ID != target.Account {
-		fmt.Println("LOOPLET account_changed")
+		fmt.Println("SOROKA account_changed")
 		return nil
 	}
 	_, peer, err := targets(ctx, c.API(), target.Chat)
 	if err != nil || peer == nil {
-		fmt.Println("LOOPLET unavailable")
+		fmt.Println("SOROKA unavailable")
 		return nil
 	}
-	fmt.Println("LOOPLET publisher_ready")
+	fmt.Println("SOROKA publisher_ready")
 	for {
 		var item publication
 		if err := command(ctx, dir, &item); err != nil {
@@ -230,7 +230,7 @@ func publish(ctx context.Context, c *telegram.Client, dir string) error {
 			return nil
 		}
 		result := sendOne(ctx, c.API(), peer, item)
-		fmt.Println("LOOPLET", result)
+		fmt.Println("SOROKA", result)
 		if !strings.HasPrefix(result, "sent ") {
 			return nil
 		}

@@ -43,9 +43,9 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: '1.26.x'
-          cache-dependency-path: Tools/tdl-looplet/go.sum
+          cache-dependency-path: Tools/tdl-soroka/go.sum
       - name: Test Telegram bridge
-        run: go -C Tools/tdl-looplet test -mod=readonly -count=1 ./...
+        run: go -C Tools/tdl-soroka test -mod=readonly -count=1 ./...
       - name: Test library and media
         run: dotnet run --project Tests/Tests.csproj -c Release -- --media-smoke .build/test-profile
       - name: Publish standalone application
@@ -54,7 +54,7 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             version+=("-p:Version=${GITHUB_REF_NAME#v}")
           fi
-          dotnet publish Desktop/Looplet.csproj -c Release -r "$RID" --self-contained true \
+          dotnet publish Desktop/Soroka.csproj -c Release -r "$RID" --self-contained true \
             -p:DebugType=None -o .build/portable/Soroka "${version[@]}"
       - name: Package Windows
         if: runner.os == 'Windows'
@@ -63,7 +63,7 @@ jobs:
           Set-Location .build/portable
           Compress-Archive -Path Soroka -DestinationPath Soroka-win-x64.zip
           Expand-Archive Soroka-win-x64.zip -DestinationPath check
-          foreach ($file in 'Looplet.exe','tdl-looplet.exe','Looplet.dll','Core.dll','coreclr.dll') {
+          foreach ($file in 'Soroka.exe','tdl-soroka.exe','Soroka.dll','Core.dll','coreclr.dll') {
             if (!(Get-Item "check/Soroka/$file").Length) { throw "Missing $file" }
           }
       - name: Package Linux
@@ -73,8 +73,8 @@ jobs:
           tar -czf Soroka-linux-x64.tar.gz Soroka
           mkdir check
           tar -xzf Soroka-linux-x64.tar.gz -C check
-          test -x check/Soroka/Looplet
-          test -x check/Soroka/tdl-looplet
+          test -x check/Soroka/Soroka
+          test -x check/Soroka/tdl-soroka
           test -s check/Soroka/libcoreclr.so
       - name: Record archive checksum
         run: |

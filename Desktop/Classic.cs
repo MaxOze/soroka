@@ -1,7 +1,7 @@
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
 
-namespace Looplet;
+namespace Soroka;
 
 public partial class Classic:Styles
 {
@@ -32,10 +32,10 @@ public sealed class Rim:Decorator
 internal static class Magpie
 {
     static readonly Lazy<Bitmap> small=new(()=>Load("magpie16.png"));
-    static readonly Lazy<Bitmap> large=new(()=>Load("looplet.png"));
+    static readonly Lazy<Bitmap> large=new(()=>Load("soroka.png"));
     public static Bitmap Artwork=>large.Value;
     static Bitmap Load(string file){
-        using var stream=typeof(Magpie).Assembly.GetManifestResourceStream("Looplet."+file)
+        using var stream=typeof(Magpie).Assembly.GetManifestResourceStream("Soroka."+file)
             ??throw new InvalidOperationException("Не найден значок приложения.");
         return new Bitmap(stream);
     }
@@ -62,7 +62,7 @@ public class ClassicWindow:Window
         FontFamily=new FontFamily("Tahoma, Microsoft Sans Serif, Arial, DejaVu Sans");
         FontSize=13;
         UseLayoutRounding=true;
-        using var stream=typeof(Home).Assembly.GetManifestResourceStream("Looplet.looplet.ico");
+        using var stream=typeof(Home).Assembly.GetManifestResourceStream("Soroka.soroka.ico");
         if(stream!=null)Icon=new WindowIcon(stream);
         var title=Line("",13,White,true);
         title.Bind(TextBlock.TextProperty,this.GetObservable(TitleProperty));

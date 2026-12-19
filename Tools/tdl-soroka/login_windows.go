@@ -49,7 +49,7 @@ func loginTerminal(exe string) error {
 	if err != nil {
 		return err
 	}
-	args, err := windows.UTF16PtrFromString(fmt.Sprintf("\"%s\" -n looplet login -T qr", exe))
+	args, err := windows.UTF16PtrFromString(fmt.Sprintf("\"%s\" -n soroka login -T qr", exe))
 	if err != nil {
 		return err
 	}

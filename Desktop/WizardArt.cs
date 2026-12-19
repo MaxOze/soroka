@@ -1,4 +1,4 @@
-namespace Looplet;
+namespace Soroka;
 
 // Original wizard illustration. All measurements are in two-pixel cells.
 public sealed class WizardArt:Control

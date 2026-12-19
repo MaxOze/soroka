@@ -6,12 +6,12 @@ using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using System.Net.Http.Json;
 
-namespace Looplet;
+namespace Soroka;
 
 public static class Downloads
 {
     static readonly HttpClient Net=new(){ Timeout=TimeSpan.FromHours(2) };
-    static Downloads(){Net.DefaultRequestHeaders.UserAgent.ParseAdd("Looplet/0.1");}
+    static Downloads(){Net.DefaultRequestHeaders.UserAgent.ParseAdd("Soroka/0.1");}
     public static async Task<JsonElement> Get(string url,CancellationToken ct)=>await Net.GetFromJsonAsync<JsonElement>(url,ct);
     public static async Task Fetch(string url,string path,string sha,Action<string> progress,CancellationToken ct)
     {

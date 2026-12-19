@@ -1,4 +1,4 @@
-using Looplet;
+using Soroka;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -18,6 +18,8 @@ Check(example.Valid()&&!(example with{Ru=new string('Я',1040)}).Valid()&&!new P
 var entities=Tdl.Hashtags("😺 "+target);
 Check(entities.Length==6&&entities[3]==new Hashtag(3+target.IndexOf("#Кот",StringComparison.Ordinal),4),"Telegram UTF-16 entities");
 Check(Tdl.Confirmation("sent 72")==72,"Store confirmed Telegram message ID");
+Check(Tdl.BridgeMessage("SOROKA sent 72")=="sent 72"&&Tdl.BridgeMessage("SOROKA publisher_ready")=="publisher_ready"
+    &&Tdl.BridgeMessage("log SOROKA sent 72")==null,"Exact Telegram bridge prefix without truncation");
 foreach(var reply in new[]{"sent 0","sent -3","sent 22 extra","unknown",""}){
     try{Tdl.Confirmation(reply);Check(false,"Invalid confirmation");}
     catch(IOException e){Check(e is not NotPublished,"Ambiguous result requires manual check");}
@@ -27,7 +29,7 @@ foreach(var reply in new[]{"forbidden","upload_failed","invalid","wait 17"}){
     catch(NotPublished){Check(true,"Known failure before delivery");}
 }
 Check(MediaTools.Duration("Duration: 00:00:02.58, start: 0.0000,")==2.58,"FFmpeg duration");
-var root=Path.Combine(Path.GetTempPath(),"LoopletTest-"+Guid.NewGuid());
+var root=Path.Combine(Path.GetTempPath(),"SorokaTest-"+Guid.NewGuid());
 Directory.CreateDirectory(root);
 try{
     var gif=Path.Combine(root,"кот кот.gif");
@@ -40,17 +42,17 @@ try{
     Check(Tdl.DecodeQr(string.Join("\n",rows[..20]))==null,"Incomplete QR ignored");
     using(var collection=new Library(Path.Combine(root,"other"))){
         var bridge=new Tdl(collection);
-        var lines=new List<string>{"LOOPLET saved 11","LOOPLET queue 3 0"};
+        var lines=new List<string>{"SOROKA saved 11","SOROKA queue 3 0"};
         for(int i=1;i<=10;i++){
             File.Copy(gif,Path.Combine(inbox,$"tg-{i}.gif"));
-            lines.Add($"LOOPLET ready tg-{i}.gif");
+            lines.Add($"SOROKA ready tg-{i}.gif");
         }
-        lines.Add("LOOPLET stream_failed timeout");
-        lines.Add("LOOPLET result 10 0 1");
+        lines.Add("SOROKA stream_failed timeout");
+        lines.Add("SOROKA result 10 0 1");
         var summary=await bridge.Receive(new StringReader(string.Join("\n",lines)),inbox,_=>{},()=>{},default);
         Check(summary==new ImportResult(11,1,9,1,3)&&collection.Items.Count==1,"Full batch, SHA duplicates and partial failure");
         try{
-            await bridge.Receive(new StringReader("LOOPLET ready ../tg-1.gif"),inbox,_=>{},()=>{},default);
+            await bridge.Receive(new StringReader("SOROKA ready ../tg-1.gif"),inbox,_=>{},()=>{},default);
             Check(false,"unsafe name");
         }catch(InvalidDataException){Check(true,"Reject unsafe paths");}
     }
@@ -125,7 +127,7 @@ try{
         var ct=timeout.Token;
         var media=new MediaTools(profile);
         string exe=Path.Combine(profile,OperatingSystem.IsWindows()?"ffmpeg.exe":"ffmpeg");
-        if(Environment.GetEnvironmentVariable("LOOPLET_TEST_FFMPEG") is {Length:>0} local){
+        if(Environment.GetEnvironmentVariable("SOROKA_TEST_FFMPEG") is {Length:>0} local){
             File.Copy(local,exe);
             Downloads.Executable(exe);
         }else await media.Install(_=>{},ct);

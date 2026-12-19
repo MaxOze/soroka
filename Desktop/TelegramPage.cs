@@ -1,4 +1,4 @@
-namespace Looplet;
+namespace Soroka;
 
 public sealed partial class Home
 {

@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 work=$(mktemp -d)
 cd "$work"
-export HOME="$work" XDG_RUNTIME_DIR="$work/runtime" LOOPLET_DIAGNOSTICS=1
+export HOME="$work" XDG_RUNTIME_DIR="$work/runtime" SOROKA_DIAGNOSTICS=1
 mkdir .build "$XDG_RUNTIME_DIR"
 log=.build/tdl-check.log
 pid=
@@ -42,7 +42,7 @@ check_window() {
     local state=$1 expected=$2
     : > "$log"
     visible_windows > before
-    /app/Looplet &
+    /app/Soroka &
     pid=$!
     for ((i=0;i<150;i++)); do
         if ! kill -0 "$pid" 2>/dev/null; then break; fi
@@ -50,7 +50,7 @@ check_window() {
             app_window; then
             sleep 1
             kill -0 "$pid"
-            test -s "$XDG_DATA_HOME/Looplet/library.db"
+            test -s "$XDG_DATA_HOME/Soroka/library.db"
             echo "OK  Avalonia X11 ($state, $expected previews)"
             stop_app
             return
@@ -71,6 +71,6 @@ mkdir "$XDG_DATA_HOME"
 check_window setup 0
 export XDG_DATA_HOME="$work/collection"
 mkdir "$XDG_DATA_HOME"
-/checks/Tests --media-smoke "$XDG_DATA_HOME/Looplet"
+/checks/Tests --media-smoke "$XDG_DATA_HOME/Soroka"
 check_window opened 2
 echo 'LINUX SMOKE PASSED'
